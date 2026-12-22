@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Batería de los G435</title>
+<style>
+:root{color-scheme:light dark;--t:#1c1e21;--s:#5f6368;--f:#fff;--l:#dcdfe3;--c:#1f6feb}
+@media(prefers-color-scheme:dark){:root{--t:#e8eaed;--s:#9aa0a6;--f:#17191c;--l:#33373c;--c:#6ea8fe}}
+body{font:16px/1.5 "Segoe UI",sans-serif;color:var(--t);background:var(--f);max-width:860px;margin:32px auto;padding:0 20px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:32px 0 8px}p{margin:4px 0;color:var(--s)}
+svg{width:100%;height:auto;display:block;margin-top:16px}table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--l);font-variant-numeric:tabular-nums}th{color:var(--s);font-weight:600}
+</style><h1>Batería de los G435</h1><p id="r"></p><div id="g"></div>
+<h2>Duración aprendida</h2><p id="d"></p><h2>Últimas lecturas</h2><div style="overflow-x:auto"><table id="t"></table></div>
+<script>
+const D=/*DATOS*/;
+const f=t=>new Date(t*1000).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const el=i=>document.getElementById(i);
+el('r').textContent=D.resumen;
+el('d').textContent=D.tramos?`Con carga completa, unas ${D.duracion} h a tu volumen actual, según ${D.tramos} descarga(s) medidas. Logitech dice 18 h.`:'Todavía no hay descargas largas medidas; por ahora se usan las 18 h de Logitech.';
+const P=D.puntos,desde=Date.now()/1000-14*864e2,Q=P.filter(p=>p[0]>desde);
+if(Q.length<2)el('g').innerHTML='<p>La gráfica aparece a partir de la segunda lectura.</p>';
+else{const a=Q[0][0],b=Math.max(Q.at(-1)[0],a+3600),X=t=>44+(t-a)/(b-a)*790,Y=p=>10+(100-p)*2.2;let s='';
+for(const v of[0,15,31,50,75,100])s+=`<line x1="44" x2="834" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l)"/><text x="36" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--s)">${v}%</text>`;
+s+=`<path fill="none" stroke="var(--c)" stroke-width="2" d="${Q.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[2]).toFixed(1)).join('')}"/>`;
+for(const p of Q)s+=`<circle cx="${X(p[0])}" cy="${Y(p[2])}" r="4" fill="var(--c)"><title>${f(p[0])}: ${p[2]} %</title></circle>`;
+s+=`<text x="44" y="250" font-size="12" fill="var(--s)">${f(a)}</text><text x="834" y="250" text-anchor="end" font-size="12" fill="var(--s)">${f(Q.at(-1)[0])}</text>`;
+el('g').innerHTML=`<svg viewBox="0 0 850 256" role="img" aria-label="Porcentaje de batería en los últimos 14 días">${s}</svg>`}
+el('t').innerHTML='<tr><th>Cuándo<th>Voltaje<th>Estimado</tr>'+P.slice(-30).reverse().map(p=>`<tr><td>${f(p[0])}<td>${p[1]} mV<td>${p[2]} %</tr>`).join('');
+</script></html>
